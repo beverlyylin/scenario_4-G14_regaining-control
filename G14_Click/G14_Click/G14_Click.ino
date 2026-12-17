@@ -21,4 +21,25 @@ void setup() {
 void loop() {
   unsigned long now = millis();
   int adc = analogRead(A0);
+if (Serial.available()) {
+    char key = Serial.read();
+    if (key == 'x') enabled = false;
+    if (key == 'g') enabled = true;
+  }
+
+  // Release even if the muscle stays active.
+  if (pressed && (!enabled || now - pressedAt >= clickMs)) {
+    Mouse.release(MOUSE_LEFT);
+    pressed = false;
+  }
+
+  if (adc > threshold) {
+    lastHigh = now;
+    if (enabled && ready && !pressed) {
+      Mouse.press(MOUSE_LEFT);
+      pressedAt = now;
+      pressed = true;
+    }
+    ready = false;
+  }
 }
